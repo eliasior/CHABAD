@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+}
+enum DonationStatus {
+  PENDING
+  PARTIAL
+  PAID
+  CANCELLED
+}
+enum PaymentMethod {
+  NONE
+  CASH
+  BIT
+  TRANSFER
+  CREDIT
+  CHECK
+}
+
+enum Role {
+  ADMIN
+  GABBAI
+}
+
+model Synagogue {
+  id          String     @id @default(uuid())
+  name        String     
+  address     String?    
+  users       User[]
+  members     Member[]
+  donations   Donation[]
+  expenses    Expense[]
+  yahrzeits   Yahrzeit[]
+  aliyot      Aliyah[]
+  seats       Seat[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+model User {
+  id           String     @id @default(uuid())
+  email        String     @unique
+  passwordHash String    
+  name         String     
+  role         Role       @default(ADMIN)
+  synagogue    Synagogue  @relation(fields: [synagogueId], references: [id], onDelete: Cascade)
+  synagogueId  String
+  createdAt    DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+model Member {
+  id          String     @id @default(uuid())
+  firstName   String
+  lastName    String?
+  phone       String?
+  email       String?
+  jewishName  String?    
+  birthday    DateTime?
+  notes       String?    
+  synagogue   Synagogue  @relation(fields: [synagogueId], references: [id], onDelete: Cascade)
+  synagogueId String
+  donations   Donation[]
+  yahrzeits   Yahrzeit[]
+  aliyot      Aliyah[]
+  seats       Seat[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+model Donation {
+  id             String         @id @default(uuid())
+  amount         Float          
+  description    String         
+  status         DonationStatus @default(PENDING)
+  paymentMethod  PaymentMethod  @default(NONE)
+  hebrewDate     String?        
+  synagogue      Synagogue      @relation(fields: [synagogueId], references: [id], onDelete: Cascade)
+  synagogueId    String
+  member         Member         @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  memberId       String
+  createdAt      DateTime       @default(now()) 
+  updatedAt      DateTime       @updatedAt
+}
+model Expense {
+  id          String     @id @default(uuid())
+  amount      Float
+  category    String     
+  description String?    
+  date        DateTime   @default(now())
+  synagogue   Synagogue  @relation(fields: [synagogueId], references: [id], onDelete: Cascade)
+  synagogueId String
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Yahrzeit {
+  id            String    @id @default(uuid())
+  synagogueId   String
+  synagogue     Synagogue @relation(fields: [synagogueId], references: [id])
+  memberId      String
+  member        Member    @relation(fields: [memberId], references: [id])
+  deceasedName  String    // שם הנפטר/ת 
+  relation      String    // קרבה (אב, אם, אח, וכו')
+  gregorianDate DateTime  // Date of passing (used to calculate Hebrew date if needed)
+  hebrewDateStr String?   // E.g. "י\"ב חשוון"
+  createdAt     DateTime  @default(now())
+}
+
+model Aliyah {
+  id          String    @id @default(uuid())
+  synagogueId String
+  synagogue   Synagogue @relation(fields: [synagogueId], references: [id])
+  memberId    String
+  member      Member    @relation(fields: [memberId], references: [id])
+  parsha      String    // פרשת השבוע / חג
+  aliyahType  String    // סוג עליה (כהן, לוי, שלישי, פתיחת ארון, וכו')
+  date        DateTime  @default(now())
+}
+
+model Seat {
+  id          String   @id @default(uuid())
+  row         String   // e.g "A", "B", "1"
+  number      Int      // e.g 1, 2, 3
+  price       Float    @default(0)
+  status      String   @default("AVAILABLE") // AVAILABLE, RESERVED, PAID
+  
+  memberId    String?
+  member      Member?  @relation(fields: [memberId], references: [id])
+
+  synagogueId String
+  synagogue   Synagogue @relation(fields: [synagogueId], references: [id])
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([synagogueId, row, number])
+}
