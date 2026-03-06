@@ -3,6 +3,7 @@ import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
 import { User, Download, Upload, RotateCcw, X, AlertTriangle, CheckCircle, Shield, Users, UserPlus, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
+import SoftOrFooter from './SoftOrFooter';
 
 export default function ProfileModal({ isOpen, onClose }) {
     const { user } = useContext(AuthContext);
@@ -320,6 +321,11 @@ export default function ProfileModal({ isOpen, onClose }) {
                         {statusMsg}
                     </div>
                 )}
+
+                {/* SoftOr Footer */}
+                <div className="flex justify-center py-4 border-t border-white/5 mx-6 mb-4">
+                    <SoftOrFooter />
+                </div>
             </div>
         </div>
     );

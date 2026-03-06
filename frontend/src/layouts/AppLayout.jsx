@@ -4,6 +4,7 @@ import { LayoutDashboard, Wallet, Users, ReceiptText, LogOut, Zap, Armchair, Cal
 import clsx from 'clsx';
 import MainLayout from './MainLayout';
 import ProfileModal from '../components/ProfileModal';
+import SoftOrFooter from '../components/SoftOrFooter';
 
 const navigation = [
     { name: 'לוח בקרה', id: 'dashboard', icon: LayoutDashboard },
@@ -155,6 +156,10 @@ export default function AppLayout() {
             {/* ===== Main Content Area ===== */}
             <main className="flex-1 overflow-y-auto scroll-smooth bg-zinc-950 md:pb-0 mobile-page-padding" id="main-scroll-container">
                 <MainLayout />
+                {/* SoftOr Footer at bottom of content */}
+                <div className="flex justify-center py-6 border-t border-white/5 mt-8">
+                    <SoftOrFooter />
+                </div>
             </main>
 
             {/* ===== Mobile Bottom Tab Bar (hidden on desktop) ===== */}
