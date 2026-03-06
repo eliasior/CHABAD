@@ -117,7 +117,7 @@ export default function Ledger() {
     if (loading) return <div className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-zinc-500">טוען נתונים...</div>;
 
     return (
-        <div className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen flex flex-col">
+        <div className="py-6 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen flex flex-col">
             {/* Header */}
             <div className="sm:flex sm:items-center mb-8">
                 <div className="sm:flex-auto">
@@ -162,7 +162,7 @@ export default function Ledger() {
             </ScrollReveal>
 
             {/* Controls Bar */}
-            <div className="flex flex-wrap items-center gap-4 mb-6">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center gap-3 sm:gap-4 mb-6">
                 {/* Toggle List */}
                 <button
                     onClick={() => setShowList(!showList)}
@@ -191,7 +191,7 @@ export default function Ledger() {
                     ))}
                 </div>
 
-                <div className="mr-auto flex items-center gap-4">
+                <div className="flex flex-col sm:flex-row sm:mr-auto items-start sm:items-center gap-3 sm:gap-4 w-full sm:w-auto">
                     <span className="text-xs text-zinc-500 font-medium">
                         מציג {filteredDonations.length} מתוך {donations.length}
                     </span>
@@ -207,7 +207,7 @@ export default function Ledger() {
 
             {/* List */}
             {showList && (
-                <div className="relative flex-1 h-[400px] max-h-[50vh] rounded-3xl overflow-hidden shadow-2xl border border-white/5 bg-zinc-900/30 backdrop-blur-3xl pt-6 pb-12 px-2 sm:px-6">
+                <div className="relative flex-1 h-[350px] sm:h-[400px] max-h-[50vh] rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-white/5 bg-zinc-900/30 backdrop-blur-3xl pt-4 sm:pt-6 pb-12 px-2 sm:px-6">
                     {!filteredDonations || filteredDonations.length === 0 ? (
                         <div className="flex h-full items-center justify-center text-zinc-500 font-medium text-lg py-16">
                             {statusFilter === 'ALL' ? 'אין נתונים להצגה' : `אין רשומות בסטטוס "${FILTER_OPTIONS.find(o => o.id === statusFilter)?.label}"`}
@@ -230,12 +230,12 @@ export default function Ledger() {
                                         style={{ animation: `slideUp 0.4s ease-out ${i * 0.05}s both` }}
                                     >
                                         <div className="absolute inset-0 z-0 bg-zinc-800/20"></div>
-                                        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6 p-6">
+                                        <div className="relative z-10 flex flex-col gap-4 p-4 sm:p-6 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
                                             <div className="flex-1">
-                                                <h3 className="text-2xl font-black text-white">
+                                                <h3 className="text-lg sm:text-2xl font-black text-white">
                                                     {donation.member?.firstName} {donation.member?.lastName || ''}
                                                 </h3>
-                                                <p className="text-zinc-400 mt-2 text-lg font-medium">{donation.description}</p>
+                                                <p className="text-zinc-400 mt-1 sm:mt-2 text-sm sm:text-lg font-medium">{donation.description}</p>
                                                 <div className="text-sm text-zinc-500 mt-3 flex items-center gap-2 font-mono">
                                                     <span className="bg-black/30 px-3 py-1 rounded-full border border-white/5">
                                                         תאריך חיוב: {format(new Date(donation.createdAt), 'dd/MM/yyyy')}
@@ -243,8 +243,8 @@ export default function Ledger() {
                                                 </div>
                                             </div>
 
-                                            <div className="flex items-center justify-between sm:flex-col sm:items-end gap-4 border-t border-white/10 sm:border-t-0 sm:border-r sm:pr-6 pt-4 sm:pt-0">
-                                                <div className="text-3xl font-black text-white tracking-tight">
+                                            <div className="flex items-center justify-between sm:flex-col sm:items-end gap-3 sm:gap-4 border-t border-white/10 sm:border-t-0 sm:border-r sm:pr-6 pt-3 sm:pt-0">
+                                                <div className="text-2xl sm:text-3xl font-black text-white tracking-tight">
                                                     ₪{donation.amount.toLocaleString()}
                                                 </div>
                                                 <span className={clsx(

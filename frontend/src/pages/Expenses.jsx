@@ -102,7 +102,7 @@ export default function Expenses() {
     if (loading) return <div className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-zinc-500">טוען נתונים...</div>;
 
     return (
-        <div className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen">
+        <div className="py-6 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen">
             {/* Header */}
             <ScrollReveal>
                 <div className="sm:flex sm:items-center mb-8">
@@ -272,8 +272,8 @@ export default function Expenses() {
 
             {/* Expenses Table */}
             <div className="mt-4 flow-root">
-                <div className="overflow-hidden shadow-2xl ring-1 ring-white/10 rounded-3xl bg-zinc-900/40 backdrop-blur-xl">
-                    <table className="min-w-full divide-y divide-white/5">
+                <div className="overflow-x-auto shadow-2xl ring-1 ring-white/10 rounded-2xl sm:rounded-3xl bg-zinc-900/40 backdrop-blur-xl">
+                    <table className="min-w-full divide-y divide-white/5 mobile-cards">
                         <thead className="bg-zinc-950/50 border-b border-white/10">
                             <tr>
                                 <th scope="col" className="py-5 pl-4 pr-6 text-right text-sm font-bold text-zinc-300 sm:pl-6">קטגוריה</th>
@@ -330,7 +330,7 @@ export default function Expenses() {
                                                 ) : (
                                                     <button
                                                         onClick={() => setDeletingId(expense.id)}
-                                                        className="p-2 text-zinc-600 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
+                                                        className="p-2 text-zinc-600 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors sm:opacity-0 sm:group-hover:opacity-100"
                                                     >
                                                         <Trash2 className="h-4 w-4" />
                                                     </button>

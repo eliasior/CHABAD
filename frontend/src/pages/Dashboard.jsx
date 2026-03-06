@@ -251,14 +251,14 @@ export default function Dashboard() {
     if (loading) return <div className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div className="animate-pulse bg-zinc-800 h-8 w-48 rounded mb-6"></div></div>;
 
     return (
-        <div className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen">
+        <div className="py-6 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen">
             <ScrollReveal>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-12 pb-6 border-b border-zinc-800">
                     <div>
-                        <TextScrollReveal textClassName="text-5xl md:text-7xl font-black bg-gradient-to-l from-indigo-400 to-purple-400 bg-clip-text text-transparent tracking-tighter" blurStrength={2}>
+                        <TextScrollReveal textClassName="text-3xl sm:text-5xl md:text-7xl font-black bg-gradient-to-l from-indigo-400 to-purple-400 bg-clip-text text-transparent tracking-tighter" blurStrength={2}>
                             {`שלום, ${user?.name}`}
                         </TextScrollReveal>
-                        <p className="mt-4 text-xl text-zinc-400">סקירה כללית של נתוני {user?.synagogueName}</p>
+                        <p className="mt-2 sm:mt-4 text-base sm:text-xl text-zinc-400">סקירה כללית של נתוני {user?.synagogueName}</p>
                     </div>
                 </div>
             </ScrollReveal>
@@ -266,7 +266,7 @@ export default function Dashboard() {
             {/* NET BALANCE - Wide card on top */}
             <ScrollReveal>
                 <div className={clsx(
-                    "relative overflow-hidden rounded-3xl p-8 shadow-2xl border mb-8 group transition-all duration-300",
+                    "relative overflow-hidden rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-2xl border mb-6 sm:mb-8 group transition-all duration-300",
                     netBalance >= 0
                         ? "bg-gradient-to-l from-emerald-900/30 to-zinc-900/60 border-emerald-500/20 hover:border-emerald-500/40"
                         : "bg-gradient-to-l from-rose-900/30 to-zinc-900/60 border-rose-500/20 hover:border-rose-500/40"
@@ -278,12 +278,12 @@ export default function Dashboard() {
                             </div>
                             <div>
                                 <p className="text-sm font-medium text-zinc-400">יתרה בקופה</p>
-                                <p className={clsx("text-4xl sm:text-5xl font-black tracking-tight mt-1", netBalance >= 0 ? "text-emerald-400" : "text-rose-400")}>
+                                <p className={clsx("text-2xl sm:text-4xl md:text-5xl font-black tracking-tight mt-1", netBalance >= 0 ? "text-emerald-400" : "text-rose-400")}>
                                     ₪{Math.abs(netBalance).toLocaleString()}{netBalance < 0 ? '-' : ''}
                                 </p>
                             </div>
                         </div>
-                        <div className="flex flex-wrap gap-4 items-center">
+                        <div className="flex flex-wrap gap-2 sm:gap-4 items-center">
                             <div className="bg-black/20 rounded-xl px-4 py-2 border border-white/5">
                                 <div className="text-[10px] text-zinc-500 font-bold">אחוז גבייה</div>
                                 <div className="text-lg font-black text-white">{collectionRate}%</div>
@@ -305,7 +305,7 @@ export default function Dashboard() {
             </ScrollReveal>
 
             {/* Mini Stat Cards */}
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 mb-12">
+            <div className="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-3 mb-8 sm:mb-12">
                 {miniCards.map((item, index) => (
                     <ScrollReveal key={item.name} options={{ threshold: 0.1, transitionDelay: `${index * 100}ms` }} className="h-full">
                         <div className="relative overflow-hidden rounded-3xl bg-zinc-900/50 backdrop-blur-sm p-6 shadow-2xl border border-white/5 hover:border-indigo-500/30 transition-all duration-300 h-full group">
@@ -344,8 +344,8 @@ export default function Dashboard() {
             {showAdvanced && (
                 <div className="space-y-6">
                     {/* Header Toolbar */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-zinc-900/40 border border-white/5 rounded-2xl p-4 backdrop-blur-xl">
-                        <div className="flex items-center gap-2 bg-black/40 rounded-xl p-1 w-fit">
+                    <div className="flex flex-col gap-4 bg-zinc-900/40 border border-white/5 rounded-2xl p-3 sm:p-4 backdrop-blur-xl">
+                        <div className="flex items-center gap-1 sm:gap-2 bg-black/40 rounded-xl p-1 w-full sm:w-fit overflow-x-auto no-scrollbar">
                             <Clock className="w-4 h-4 text-zinc-500 mr-2" />
                             {TIME_RANGES.map(r => (
                                 <button key={r.id} onClick={() => setTimeRange(r.id)}
@@ -354,7 +354,7 @@ export default function Dashboard() {
                                     )}>{r.label}</button>
                             ))}
                         </div>
-                        <div className="flex items-center gap-6 px-4">
+                        <div className="flex items-center gap-4 sm:gap-6 px-2 sm:px-4 overflow-x-auto no-scrollbar">
                             <div className="text-right">
                                 <div className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">תורמים פעילים בטווח הנתון</div>
                                 <div className="text-lg font-black text-white">{activeDonors} <span className="text-xs text-zinc-500">מתוך {members.length}</span></div>
@@ -383,7 +383,7 @@ export default function Dashboard() {
                                     <div className="p-2 bg-indigo-500/10 rounded-lg"><TrendingUp className="w-4 h-4 text-indigo-400" /></div>
                                     הכנסות מול הוצאות
                                 </h3>
-                                <div className="h-72 w-full relative z-10" dir="ltr">
+                                <div className="h-52 sm:h-72 w-full relative z-10" dir="ltr">
                                     <ResponsiveContainer width="100%" height="100%">
                                         <AreaChart data={trendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                                             <defs>

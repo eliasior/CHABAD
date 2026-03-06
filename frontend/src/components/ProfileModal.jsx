@@ -124,7 +124,7 @@ export default function ProfileModal({ isOpen, onClose }) {
     return (
         <div className="fixed inset-0 z-[60] w-screen overflow-y-auto backdrop-blur-md flex min-h-full items-center justify-center p-4">
             <div className="fixed inset-0 bg-black/60" onClick={onClose}></div>
-            <div className="relative transform overflow-hidden rounded-3xl bg-zinc-900 border border-white/10 text-right shadow-2xl sm:w-full sm:max-w-lg p-0" dir="rtl">
+            <div className="relative transform overflow-hidden rounded-2xl sm:rounded-3xl bg-zinc-900 border border-white/10 text-right shadow-2xl w-full sm:max-w-lg p-0 mx-2 sm:mx-0 pb-safe" dir="rtl">
 
                 {/* Header */}
                 <div className="bg-gradient-to-l from-indigo-600/20 to-purple-600/20 px-6 py-6 border-b border-white/10">

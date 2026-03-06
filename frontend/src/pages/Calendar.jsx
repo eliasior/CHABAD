@@ -203,7 +203,7 @@ export default function Calendar() {
     };
 
     return (
-        <div className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen">
+        <div className="py-6 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen">
             <ScrollReveal>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 pb-6 border-b border-zinc-800">
                     <div>
@@ -211,11 +211,11 @@ export default function Calendar() {
                             <div className="p-3 bg-violet-500/10 rounded-xl ring-1 ring-violet-500/20">
                                 <CalendarDays className="w-8 h-8 text-violet-400" />
                             </div>
-                            <TextScrollReveal textClassName="text-4xl font-black text-zinc-100 tracking-tight" blurStrength={2}>
+                            <TextScrollReveal textClassName="text-2xl sm:text-4xl font-black text-zinc-100 tracking-tight" blurStrength={2}>
                                 לוח שנה קהילתי
                             </TextScrollReveal>
                         </div>
-                        <p className="mt-2 text-lg text-zinc-400">ימי הולדת, אזכרות, חגים ומועדים – כדי לתת תחושה של משפחה</p>
+                        <p className="mt-2 text-sm sm:text-lg text-zinc-400">ימי הולדת, אזכרות, חגים ומועדים – כדי לתת תחושה של משפחה</p>
                     </div>
                     <div className="mt-4 sm:mt-0 flex items-center gap-3">
                         {hebcalLoading && <Loader2 className="w-4 h-4 text-indigo-400 animate-spin" />}
@@ -232,7 +232,7 @@ export default function Calendar() {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <div className="lg:col-span-2">
-                    <div className="bg-zinc-900/60 border border-white/5 rounded-3xl p-6">
+                    <div className="bg-zinc-900/60 border border-white/5 rounded-2xl sm:rounded-3xl p-3 sm:p-6">
                         <div className="flex items-center justify-between mb-6">
                             <button onClick={nextMonth} className="p-2 rounded-xl hover:bg-zinc-800 text-zinc-400 transition-colors"><ChevronRight className="w-5 h-5" /></button>
                             <div className="flex items-center gap-3">
@@ -248,7 +248,7 @@ export default function Calendar() {
 
                         <div className="grid grid-cols-7 gap-1">
                             {paddedDays.map((day, i) => {
-                                if (!day) return <div key={`pad-${i}`} className="h-24"></div>;
+                                if (!day) return <div key={`pad-${i}`} className="h-16 sm:h-24"></div>;
                                 const dayEvents = getEventsForDay(day);
                                 const hasBirthday = dayEvents.some(e => e.type === 'birthday');
                                 const hasYahrzeit = dayEvents.some(e => e.type === 'yahrzeit');
@@ -264,7 +264,7 @@ export default function Calendar() {
                                 return (
                                     <button key={day.toISOString()} onClick={() => setSelectedDate(isSelectedDay ? null : day)}
                                         className={clsx(
-                                            "h-24 rounded-xl border transition-all flex flex-col items-center justify-start p-1.5 gap-0.5 relative",
+                                            "h-16 sm:h-24 rounded-lg sm:rounded-xl border transition-all flex flex-col items-center justify-start p-1 sm:p-1.5 gap-0.5 relative",
                                             isSelectedDay ? "border-indigo-500 bg-indigo-500/10 shadow-lg shadow-indigo-500/10" :
                                                 today ? "border-violet-500/50 bg-violet-500/5" :
                                                     hasHoliday ? "border-amber-500/20 bg-amber-500/5" :
@@ -288,7 +288,7 @@ export default function Calendar() {
                             })}
                         </div>
 
-                        <div className="flex flex-wrap gap-4 mt-6 pt-4 border-t border-white/5 justify-center text-xs text-zinc-400">
+                        <div className="flex flex-wrap gap-2 sm:gap-4 mt-4 sm:mt-6 pt-3 sm:pt-4 border-t border-white/5 justify-center text-[10px] sm:text-xs text-zinc-400">
                             <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-emerald-400"></div> יום הולדת</div>
                             <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-white"></div> אזכרה</div>
                             <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-indigo-400"></div> אירוע/עליה</div>

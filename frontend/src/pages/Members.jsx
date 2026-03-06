@@ -141,7 +141,7 @@ export default function Members() {
     if (loading) return <div className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-zinc-500">טוען נתונים...</div>;
 
     return (
-        <div className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen">
+        <div className="py-6 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen">
             <ScrollReveal>
                 <div className="sm:flex sm:items-center mb-12">
                     <div className="sm:flex-auto">
@@ -149,7 +149,7 @@ export default function Members() {
                             <div className="p-3 bg-indigo-500/10 rounded-xl ring-1 ring-indigo-500/20">
                                 <UserPlus className="w-8 h-8 text-indigo-400" />
                             </div>
-                            <TextScrollReveal textClassName="text-4xl font-black text-zinc-100 tracking-tight" blurStrength={2}>
+                            <TextScrollReveal textClassName="text-2xl sm:text-4xl font-black text-zinc-100 tracking-tight" blurStrength={2}>
                                 ניהול מתפללים
                             </TextScrollReveal>
                         </div>
@@ -254,7 +254,7 @@ export default function Members() {
                 </div>
             )}
 
-            <ul role="list" className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <ul role="list" className="mt-6 sm:mt-8 grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {(!members || members.length === 0) ? (
                     <div className="col-span-full text-center py-12 text-zinc-500 font-medium">
                         לא נמצאו מתפללים במערכת.
@@ -318,7 +318,7 @@ export default function Members() {
                                 <p className="text-zinc-400 mb-6 font-medium">עבור {selectedMember.firstName} {selectedMember.lastName}</p>
 
                                 <form onSubmit={handleAddYahrzeit} className="bg-zinc-950/50 p-4 rounded-2xl border border-white/5 mb-6">
-                                    <div className="grid grid-cols-2 gap-4 mb-4">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                                         <div>
                                             <label className="block text-xs font-bold text-zinc-500 mb-1">שם הנפטר/ת</label>
                                             <input type="text" required value={newYahrzeit.deceasedName} onChange={e => setNewYahrzeit({ ...newYahrzeit, deceasedName: e.target.value })} className="block w-full rounded-xl border-0 py-2 px-3 text-white ring-1 ring-inset ring-white/10 bg-zinc-900 focus:ring-2 focus:ring-indigo-500 text-sm" />
@@ -375,7 +375,7 @@ export default function Members() {
                                 <p className="text-zinc-400 mb-6 font-medium">עבור {selectedMember.firstName} {selectedMember.lastName}</p>
 
                                 <form onSubmit={handleAddAliyah} className="bg-zinc-950/50 p-4 rounded-2xl border border-white/5 mb-6">
-                                    <div className="grid grid-cols-2 gap-4 mb-4">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                                         <div>
                                             <label className="block text-xs font-bold text-zinc-500 mb-1">העליה בעצמה</label>
                                             <select required value={newAliyah.aliyahType} onChange={e => setNewAliyah({ ...newAliyah, aliyahType: e.target.value })} className="block w-full rounded-xl border-0 py-2 px-3 text-white ring-1 ring-inset ring-white/10 bg-zinc-900 focus:ring-2 focus:ring-indigo-500 text-sm">

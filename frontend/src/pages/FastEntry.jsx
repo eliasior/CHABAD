@@ -88,7 +88,7 @@ export default function FastEntry() {
     };
 
     return (
-        <div className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen">
+        <div className="py-6 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen">
             <ScrollReveal>
                 <div className="sm:flex sm:items-center mb-12">
                     <div className="sm:flex-auto">
@@ -209,7 +209,7 @@ export default function FastEntry() {
             )}
 
             {/* Actions */}
-            <div className="mt-8 flex items-center justify-between border-t border-white/5 pt-8">
+            <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 border-t border-white/5 pt-6 sm:pt-8">
                 <button
                     onClick={addRow}
                     className="inline-flex items-center gap-x-2 rounded-xl bg-indigo-500/10 px-5 py-3 text-sm font-bold text-indigo-400 shadow-sm hover:bg-indigo-500/20 hover:text-indigo-300 hover:scale-105 hover:shadow-indigo-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 border border-indigo-500/20 transition-all duration-300"

@@ -46,10 +46,10 @@ export default function Login() {
     };
 
     return (
-        <div className="flex h-screen w-full items-center justify-center bg-gradient-to-br from-indigo-50 to-blue-100">
-            <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl ring-1 ring-gray-900/5">
+        <div className="flex min-h-screen w-full items-center justify-center bg-gradient-to-br from-indigo-50 to-blue-100 px-4 py-8" style={{ paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+            <div className="w-full max-w-md rounded-2xl bg-white p-6 sm:p-8 shadow-2xl ring-1 ring-gray-900/5">
                 <div className="mb-8 text-center">
-                    <h1 className="text-3xl font-extrabold text-indigo-700">
+                    <h1 className="text-2xl sm:text-3xl font-extrabold text-indigo-700">
                         {isLogin ? 'התחברות לגבאי' : 'הרשמת בית כנסת'}
                     </h1>
                     <p className="mt-2 text-sm text-gray-500">

@@ -139,11 +139,11 @@ export default function SeatingChart() {
     const membersWithSeats = new Set(seats.filter(s => s.memberId).map(s => s.memberId));
 
     return (
-        <div className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="py-6 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <ScrollReveal>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 pb-6 border-b border-zinc-800">
                     <div>
-                        <TextScrollReveal textClassName="text-4xl md:text-5xl font-black bg-gradient-to-l from-indigo-400 to-purple-400 bg-clip-text text-transparent tracking-tighter" blurStrength={2}>
+                        <TextScrollReveal textClassName="text-2xl sm:text-4xl md:text-5xl font-black bg-gradient-to-l from-indigo-400 to-purple-400 bg-clip-text text-transparent tracking-tighter" blurStrength={2}>
                             מפת הושבה אינטראקטיבית
                         </TextScrollReveal>
                         <p className="mt-4 text-zinc-400 font-medium">ניהול מקומות ישיבה וימים נוראים עבור {user?.synagogueName}</p>
@@ -238,26 +238,26 @@ export default function SeatingChart() {
                     </form>
                 </ScrollReveal>
             ) : (
-                <div className="bg-zinc-900/30 backdrop-blur-md border border-white/5 rounded-3xl p-8 overflow-x-auto custom-scrollbar">
+                <div className="bg-zinc-900/30 backdrop-blur-md border border-white/5 rounded-2xl sm:rounded-3xl p-4 sm:p-8 overflow-x-auto custom-scrollbar" style={{ WebkitOverflowScrolling: 'touch' }}>
 
                     {/* Legend */}
-                    <div className="flex gap-6 mb-12 justify-center border-b border-white/5 pb-6">
+                    <div className="flex flex-wrap gap-3 sm:gap-6 mb-8 sm:mb-12 justify-center border-b border-white/5 pb-4 sm:pb-6">
                         <div className="flex items-center gap-2"><div className="w-4 h-4 rounded-full bg-zinc-800 border-2 border-zinc-600"></div><span className="text-zinc-400 text-sm">פנוי</span></div>
                         <div className="flex items-center gap-2"><div className="w-4 h-4 rounded-full bg-amber-500/20 border-2 border-amber-500 glow-amber"></div><span className="text-amber-400 text-sm">שמור</span></div>
                         <div className="flex items-center gap-2"><div className="w-4 h-4 rounded-full bg-emerald-500/20 border-2 border-emerald-500 glow-emerald"></div><span className="text-emerald-400 text-sm">שולם</span></div>
                     </div>
 
                     {/* Aron Kodesh Marker */}
-                    <div className="w-full max-w-3xl mx-auto h-8 bg-zinc-800 border-2 border-zinc-700 rounded-lg mb-12 flex items-center justify-center shadow-[0_0_15px_rgba(255,255,255,0.05)]">
+                    <div className="w-full max-w-3xl mx-auto h-7 sm:h-8 bg-zinc-800 border-2 border-zinc-700 rounded-lg mb-8 sm:mb-12 flex items-center justify-center shadow-[0_0_15px_rgba(255,255,255,0.05)]">
                         <span className="text-zinc-500 text-xs tracking-[0.3em] font-black">ארון הקודש</span>
                     </div>
 
                     {/* Grid */}
-                    <div className="flex flex-col gap-6 max-w-5xl mx-auto items-center">
+                    <div className="flex flex-col gap-4 sm:gap-6 max-w-5xl mx-auto items-center">
                         {Object.keys(rows).sort().map(rowLabel => (
                             <div key={rowLabel} className="flex gap-4 items-center justify-center w-full">
                                 <div className="w-8 text-center text-zinc-500 font-bold hidden sm:block">{rowLabel}</div>
-                                <div className="flex gap-2 justify-center flex-wrap">
+                                <div className="flex gap-1 sm:gap-2 justify-center flex-wrap">
                                     {rows[rowLabel].sort((a, b) => a.number - b.number).map(seat => {
                                         const isAvailable = seat.status === 'AVAILABLE';
                                         const isReserved = seat.status === 'RESERVED';
@@ -269,7 +269,7 @@ export default function SeatingChart() {
                                                 <button
                                                     onClick={() => openSeatModal(seat)}
                                                     className={clsx(
-                                                        "w-12 h-14 rounded-t-lg rounded-b-sm border-2 flex flex-col items-center justify-center transition-all duration-300 relative cursor-pointer",
+                                                        "w-10 h-12 sm:w-12 sm:h-14 rounded-t-lg rounded-b-sm border-2 flex flex-col items-center justify-center transition-all duration-300 relative cursor-pointer",
                                                         isAvailable && "bg-zinc-800/50 border-zinc-700 hover:border-indigo-400 hover:bg-zinc-700/50",
                                                         isReserved && "bg-amber-500/10 border-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.2)] hover:bg-amber-500/20",
                                                         isPaid && "bg-emerald-500/10 border-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.2)] hover:bg-emerald-500/20"
