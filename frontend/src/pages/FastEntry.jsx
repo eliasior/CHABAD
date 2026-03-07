@@ -20,7 +20,6 @@ export default function FastEntry() {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
-    const navigate = useNavigate();
 
     // Initial single row
     const [rows, setRows] = useState([
