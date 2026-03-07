@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Plus, Trash2, Save, Zap } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 import { ScrollReveal } from '../components/animations/ScrollReveal';
 import TextScrollReveal from '../components/animations/TextScrollReveal';
+import { triggerDataRefresh } from '../hooks/useDataRefresh';
 
 const DONATION_TYPES = [
     'עליה לתורה',
@@ -79,7 +79,10 @@ export default function FastEntry() {
             }));
 
             await axios.post('/donations/bulk', { donations: payload });
-            navigate('/ledger'); // Redirect to debts list on success
+            triggerDataRefresh('donations');
+            // Scroll to ledger section
+            const ledgerEl = document.getElementById('ledger');
+            if (ledgerEl) ledgerEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } catch (err) {
             setError('שגיאה בשמירת הנתונים. נא לנסות שוב.');
         } finally {

@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Mail, Phone, Plus, UserPlus, Flame, BookOpen, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
-import { ScrollReveal } from '../components/animations/ScrollReveal';
+import ScrollStack, { ScrollStackItem } from '../components/animations/ScrollStack';
+import { triggerDataRefresh } from '../hooks/useDataRefresh';
 import TextScrollReveal from '../components/animations/TextScrollReveal';
 
 export default function Members() {
@@ -82,6 +83,7 @@ export default function Members() {
             setIsAdding(false);
             setNewMember({ firstName: '', lastName: '', phone: '', email: '', jewishName: '', birthday: '' });
             fetchMembers();
+            triggerDataRefresh('members');
         } catch (error) {
             console.error("Error creating member", error.response?.data || error);
             alert("שגיאה ביצירת מתפלל: " + (error.response?.data?.message || "אנא נסה שוב."));
@@ -99,6 +101,7 @@ export default function Members() {
             await axios.post('/yahrzeits', { ...newYahrzeit, memberId: selectedMember.id });
             setNewYahrzeit({ deceasedName: '', relation: '', gregorianDate: '', hebrewDateStr: '' });
             fetchYahrzeits();
+            triggerDataRefresh('members');
         } catch (error) {
             console.error("Error adding yahrzeit", error);
         }
@@ -108,6 +111,7 @@ export default function Members() {
         try {
             await axios.delete(`/yahrzeits/${id}`);
             fetchYahrzeits();
+            triggerDataRefresh('members');
         } catch (error) {
             console.error("Error deleting yahrzeit", error);
         }
@@ -124,6 +128,7 @@ export default function Members() {
             await axios.post('/aliyot', { ...newAliyah, memberId: selectedMember.id });
             setNewAliyah({ parsha: '', aliyahType: '', date: format(new Date(), 'yyyy-MM-dd') });
             fetchAliyot();
+            triggerDataRefresh('members');
         } catch (error) {
             console.error("Error adding aliyah", error);
         }
@@ -133,6 +138,7 @@ export default function Members() {
         try {
             await axios.delete(`/aliyot/${id}`);
             fetchAliyot();
+            triggerDataRefresh('members');
         } catch (error) {
             console.error("Error deleting aliyah", error);
         }

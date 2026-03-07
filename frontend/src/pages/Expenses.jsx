@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import axios from 'axios';
 import { format } from 'date-fns';
 import { ReceiptText, PlusCircle, Building2, Droplet, Zap, FileText, Trash2, TrendingDown, Calendar, BarChart3, Wifi, ShieldCheck, Heart, Wrench, ChevronDown, ChevronUp } from 'lucide-react';
 import clsx from 'clsx';
 import { ScrollReveal } from '../components/animations/ScrollReveal';
 import TextScrollReveal from '../components/animations/TextScrollReveal';
+import { useDataRefresh, triggerDataRefresh } from '../hooks/useDataRefresh';
 
 const CATEGORIES = [
     { id: 'חשמל', icon: Zap, color: 'text-yellow-400', bg: 'bg-yellow-500/10', ring: 'ring-yellow-500/20' },
@@ -39,20 +40,22 @@ export default function Expenses() {
     // Delete confirmation
     const [deletingId, setDeletingId] = useState(null);
 
-    const fetchExpenses = async () => {
+    const fetchExpenses = useCallback(async () => {
         try {
             const res = await axios.get('/expenses');
-            setExpenses(res.data);
+            setExpenses(res.data || []);
         } catch (error) {
             console.error('Error fetching expenses', error);
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
         fetchExpenses();
-    }, []);
+    }, [fetchExpenses]);
+
+    useDataRefresh(useMemo(() => ({ expenses: fetchExpenses }), [fetchExpenses]));
 
     const handleAddExpense = async (e) => {
         e.preventDefault();
@@ -66,6 +69,7 @@ export default function Expenses() {
                 date: format(new Date(), 'yyyy-MM-dd')
             });
             fetchExpenses();
+            triggerDataRefresh('expenses');
         } catch (error) {
             console.error("Error adding expense", error);
         }
@@ -76,6 +80,7 @@ export default function Expenses() {
             await axios.delete(`/expenses/${id}`);
             setDeletingId(null);
             fetchExpenses();
+            triggerDataRefresh('expenses');
         } catch (error) {
             console.error("Error deleting expense", error);
         }

@@ -5,6 +5,7 @@ import { LayoutGrid, Armchair, CheckCircle, Clock, Plus, X, Trash2, BarChart3, U
 import clsx from 'clsx';
 import { ScrollReveal } from '../components/animations/ScrollReveal';
 import TextScrollReveal from '../components/animations/TextScrollReveal';
+import { triggerDataRefresh } from '../hooks/useDataRefresh';
 
 export default function SeatingChart() {
     const { user } = useContext(AuthContext);
@@ -109,6 +110,7 @@ export default function SeatingChart() {
             // Update local state
             setSeats(seats.map(s => s.id === selectedSeat.id ? res.data : s));
             setSeatModalOpen(false);
+            triggerDataRefresh('donations');
         } catch (error) {
             console.error("Error updating seat", error);
         }

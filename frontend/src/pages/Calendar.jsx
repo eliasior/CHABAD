@@ -14,6 +14,14 @@ const HEBREW_DAYS = {
     '21': 'כ״א', '22': 'כ״ב', '23': 'כ״ג', '24': 'כ״ד', '25': 'כ״ה', '26': 'כ״ו', '27': 'כ״ז', '28': 'כ״ח', '29': 'כ״ט', '30': 'ל׳'
 };
 
+// Map English Hebrew month names (from HebCal API) → Hebrew display names
+const HEBREW_MONTH_NAMES = {
+    'Nisan': 'ניסן', 'Iyyar': 'אייר', 'Sivan': 'סיוון', 'Tamuz': 'תמוז',
+    'Av': 'אב', 'Elul': 'אלול', 'Tishrei': 'תשרי', 'Cheshvan': 'חשוון',
+    'Kislev': 'כסלו', 'Tevet': 'טבת', 'Sh\'vat': 'שבט', "Shvat": 'שבט',
+    'Adar': 'אדר', 'Adar I': 'אדר א׳', 'Adar II': 'אדר ב׳',
+};
+
 const HEBCAL_CATEGORY_META = {
     holiday: { icon: Star, color: 'text-amber-400', bg: 'bg-amber-500/5', border: 'border-amber-500/20', label: 'חג/מועד' },
     candles: { icon: Sunrise, color: 'text-orange-400', bg: 'bg-orange-500/5', border: 'border-orange-500/20', label: 'הדלקת נרות' },
@@ -34,6 +42,8 @@ export default function Calendar() {
     const [currentDate, setCurrentDate] = useState(new Date());
     const [selectedDate, setSelectedDate] = useState(null);
     const [notificationsEnabled, setNotificationsEnabled] = useState(() => localStorage.getItem('calendarNotifications') !== 'false');
+    const [hebrewMonthLabel, setHebrewMonthLabel] = useState('');
+    const [hebDateMap, setHebDateMap] = useState({}); // maps 'yyyy-MM-dd' -> { hebrewDate: 'X Month Year', monthName: 'Month', dayNum: X }
 
     useEffect(() => {
         const fetchData = async () => {
@@ -64,7 +74,30 @@ export default function Calendar() {
                 const url = `https://www.hebcal.com/hebcal?v=1&cfg=json&year=${year}&month=${month}&maj=on&min=on&mod=on&ss=on&mf=on&s=on&nx=on&d=on&leyning=off&geo=city&city=IL-Jerusalem`;
                 const res = await fetch(url);
                 const data = await res.json();
-                setHebcalEvents(data.items || []);
+                const items = data.items || [];
+                setHebcalEvents(items);
+
+                // Build Hebrew date map from hebcal items that have hdate
+                const dateMap = {};
+                const monthNames = new Set();
+                items.forEach(ev => {
+                    if (!ev.hdate) return;
+                    const dateKey = ev.date.substring(0, 10);
+                    const parts = ev.hdate.split(' '); // e.g. "15 Tevet 5786"
+                    if (parts.length >= 2) {
+                        const dayNum = parts[0];
+                        const monthName = parts.length === 3 ? parts[1] : parts.slice(1, -1).join(' ');
+                        if (!dateMap[dateKey]) {
+                            dateMap[dateKey] = { hebrewDate: ev.hdate, monthName, dayNum: parseInt(dayNum) };
+                        }
+                        monthNames.add(monthName);
+                    }
+                });
+                setHebDateMap(dateMap);
+
+                // Build Hebrew month label (may span two months)
+                const monthArr = Array.from(monthNames).map(m => HEBREW_MONTH_NAMES[m] || m);
+                setHebrewMonthLabel(monthArr.join(' / '));
             } catch (error) {
                 console.error('Error fetching Hebrew calendar', error);
                 setHebcalEvents([]);
@@ -113,21 +146,56 @@ export default function Calendar() {
             }
         });
 
+        // Place yahrzeits on their Hebrew date equivalent in the current Gregorian month.
+        // We match the Hebrew day+month from the yahrzeit's hebrewDateStr against the
+        // hebDateMap which maps this month's Gregorian dates to their Hebrew equivalents.
         yahrzeits.forEach(y => {
-            const d = new Date(y.gregorianDate);
-            const yMonth = d.getMonth();
-            const yDay = d.getDate();
-            if (yMonth === currentDate.getMonth()) {
-                const displayYear = currentDate.getFullYear();
-                const dateKey = `${displayYear}-${String(yMonth + 1).padStart(2, '0')}-${String(yDay).padStart(2, '0')}`;
-                const memberName = y.member ? `${y.member.firstName} ${y.member.lastName || ''}`.trim() : '';
-                addEvent(dateKey, {
-                    type: 'yahrzeit',
-                    title: `🕯️ אזכרה ל${y.deceasedName} (${y.relation})`,
-                    subtitle: memberName ? `מתפלל: ${memberName}` : '',
-                    hebrewDate: y.hebrewDateStr,
-                    icon: Flame,
-                });
+            if (!y.hebrewDateStr) {
+                // Fallback: if no Hebrew date string, use the stored Gregorian date
+                const d = new Date(y.gregorianDate);
+                const yMonth = d.getMonth();
+                const yDay = d.getDate();
+                if (yMonth === currentDate.getMonth()) {
+                    const displayYear = currentDate.getFullYear();
+                    const dateKey = `${displayYear}-${String(yMonth + 1).padStart(2, '0')}-${String(yDay).padStart(2, '0')}`;
+                    const memberName = y.member ? `${y.member.firstName} ${y.member.lastName || ''}`.trim() : '';
+                    addEvent(dateKey, {
+                        type: 'yahrzeit',
+                        title: `🕯️ אזכרה ל${y.deceasedName} (${y.relation})`,
+                        subtitle: memberName ? `מתפלל: ${memberName}` : '',
+                        hebrewDate: y.hebrewDateStr || '',
+                        icon: Flame,
+                    });
+                }
+                return;
+            }
+
+            // Parse the stored Hebrew date (e.g., "15 Tevet" or "ט״ו טבת")
+            // and find which Gregorian date in this month matches
+            const yahrzeitHebrew = y.hebrewDateStr.trim();
+            for (const [dateKey, hebInfo] of Object.entries(hebDateMap)) {
+                // Match by checking if the hebcal hdate contains the yahrzeit's Hebrew date info
+                // Compare day number and month name
+                const hebDateFull = hebInfo.hebrewDate; // e.g. "15 Tevet 5786"
+                const yahrzeitParts = yahrzeitHebrew.split(' ');
+                if (yahrzeitParts.length >= 2) {
+                    const yDay = yahrzeitParts[0];
+                    const yMonth = yahrzeitParts.slice(1).join(' ').replace(/\s*\d{4,}$/, ''); // remove year if present
+                    const hebParts = hebDateFull.split(' ');
+                    const hDay = hebParts[0];
+                    const hMonth = hebParts.length >= 2 ? hebParts.slice(1, -1).join(' ') || hebParts[1] : '';
+                    if (yDay === hDay && yMonth.toLowerCase() === hMonth.toLowerCase()) {
+                        const memberName = y.member ? `${y.member.firstName} ${y.member.lastName || ''}`.trim() : '';
+                        addEvent(dateKey, {
+                            type: 'yahrzeit',
+                            title: `🕯️ אזכרה ל${y.deceasedName} (${y.relation})`,
+                            subtitle: memberName ? `מתפלל: ${memberName}` : '',
+                            hebrewDate: yahrzeitHebrew,
+                            icon: Flame,
+                        });
+                        break;
+                    }
+                }
             }
         });
 
@@ -165,7 +233,7 @@ export default function Calendar() {
         });
 
         return map;
-    }, [members, yahrzeits, aliyot, hebcalEvents, currentDate]);
+    }, [members, yahrzeits, aliyot, hebcalEvents, currentDate, hebDateMap]);
 
     const getEventsForDay = (day) => {
         if (!day) return [];
@@ -236,7 +304,11 @@ export default function Calendar() {
                         <div className="flex items-center justify-between mb-6">
                             <button onClick={nextMonth} className="p-2 rounded-xl hover:bg-zinc-800 text-zinc-400 transition-colors"><ChevronRight className="w-5 h-5" /></button>
                             <div className="flex items-center gap-3">
-                                <h2 className="text-xl font-black text-white">{format(currentDate, 'MMMM yyyy', { locale: he })}</h2>
+                                <h2 className="text-xl font-black text-white">
+                                    {hebrewMonthLabel && <span className="text-indigo-400">{hebrewMonthLabel}</span>}
+                                    {hebrewMonthLabel && <span className="text-zinc-600 mx-1">/</span>}
+                                    <span>{format(currentDate, 'MMMM yyyy', { locale: he })}</span>
+                                </h2>
                                 <button onClick={goToday} className="text-xs font-bold text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-lg hover:bg-indigo-500/20 transition-colors">היום</button>
                             </div>
                             <button onClick={prevMonth} className="p-2 rounded-xl hover:bg-zinc-800 text-zinc-400 transition-colors"><ChevronLeft className="w-5 h-5" /></button>

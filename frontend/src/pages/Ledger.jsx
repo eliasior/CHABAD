@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import axios from 'axios';
 import { format } from 'date-fns';
 import { CheckCircle2, CircleDollarSign, Wallet, ChevronDown, ChevronUp, Filter, Download } from 'lucide-react';
 import clsx from 'clsx';
 import TextScrollReveal from '../components/animations/TextScrollReveal';
 import ScrollStack, { ScrollStackItem } from '../components/animations/ScrollStack';
+import { useDataRefresh, triggerDataRefresh } from '../hooks/useDataRefresh';
 import { ScrollReveal } from '../components/animations/ScrollReveal';
 
 const STATUS_BADGES = {
@@ -42,20 +43,22 @@ export default function Ledger() {
     const [selectedDonation, setSelectedDonation] = useState(null);
     const [paymentMethod, setPaymentMethod] = useState('NONE');
 
-    const fetchDonations = async () => {
+    const fetchDonations = useCallback(async () => {
         try {
             const res = await axios.get('/donations');
-            setDonations(res.data);
+            setDonations(res.data || []);
         } catch (error) {
             console.error('Error fetching ledger', error);
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
         fetchDonations();
-    }, []);
+    }, [fetchDonations]);
+
+    useDataRefresh(useMemo(() => ({ donations: fetchDonations }), [fetchDonations]));
 
     const openPaymentModal = (donation) => {
         setSelectedDonation(donation);
@@ -72,6 +75,7 @@ export default function Ledger() {
             });
             setIsModalOpen(false);
             fetchDonations();
+            triggerDataRefresh('donations');
         } catch (error) {
             console.error('Error updating status', error);
         }

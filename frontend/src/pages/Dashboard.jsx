@@ -1,10 +1,11 @@
-import { useState, useEffect, useContext, useMemo } from 'react';
+import { useState, useEffect, useContext, useMemo, useCallback } from 'react';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
 import { ArrowUpRight, ArrowDownRight, Activity, Wallet, BarChart3, ChevronDown, ChevronUp, Users, TrendingUp, Target, Award, Lightbulb, Calendar, PieChart as PieChartIcon, Layers, Percent, Clock, Zap } from 'lucide-react';
 import clsx from 'clsx';
 import { ScrollReveal } from '../components/animations/ScrollReveal';
 import TextScrollReveal from '../components/animations/TextScrollReveal';
+import { useDataRefresh } from '../hooks/useDataRefresh';
 import {
     BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
     PieChart, Pie, Cell, LineChart, Line, CartesianGrid, Legend, Area, AreaChart, RadialBarChart, RadialBar
@@ -49,25 +50,34 @@ export default function Dashboard() {
     const [showAdvanced, setShowAdvanced] = useState(false);
     const [timeRange, setTimeRange] = useState('year');
 
-    useEffect(() => {
-        const fetchAll = async () => {
-            try {
-                const [donationsRes, expensesRes, membersRes] = await Promise.all([
-                    axios.get('/donations'),
-                    axios.get('/expenses'),
-                    axios.get('/members')
-                ]);
-                setDonations(donationsRes.data || []);
-                setExpenses(expensesRes.data || []);
-                setMembers(membersRes.data || []);
-            } catch (error) {
-                console.error("Failed to load dashboard data", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchAll();
+    const fetchAll = useCallback(async () => {
+        try {
+            const [donationsRes, expensesRes, membersRes] = await Promise.all([
+                axios.get('/donations'),
+                axios.get('/expenses'),
+                axios.get('/members')
+            ]);
+            setDonations(donationsRes.data || []);
+            setExpenses(expensesRes.data || []);
+            setMembers(membersRes.data || []);
+        } catch (error) {
+            console.error("Failed to load dashboard data", error);
+        } finally {
+            setLoading(false);
+        }
     }, []);
+
+    useEffect(() => {
+        fetchAll();
+    }, [fetchAll]);
+
+    // Listen for data changes from other sections
+    useDataRefresh(useMemo(() => ({
+        donations: fetchAll,
+        expenses: fetchAll,
+        members: fetchAll,
+        all: fetchAll,
+    }), [fetchAll]));
 
     const now = new Date();
     const currentMonth = now.getMonth();
