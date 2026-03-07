@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Mail, Phone, Plus, UserPlus, Flame, BookOpen, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
-import ScrollStack, { ScrollStackItem } from '../components/animations/ScrollStack';
+import { ScrollReveal } from '../components/animations/ScrollReveal';
 import { triggerDataRefresh } from '../hooks/useDataRefresh';
 import TextScrollReveal from '../components/animations/TextScrollReveal';
 
